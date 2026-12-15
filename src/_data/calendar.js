@@ -15,57 +15,58 @@ export default async function() {
 
     const eventList = [];
 
+    const fmt = (d, isAllDay) => isAllDay
+      ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Detroit' })
+      : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Detroit' });
+
+    const isCancelled = (e) => (e.status || '').toUpperCase() === 'CANCELLED';
+
+    const pushEvent = (e, start, end) => {
+      if (isCancelled(e)) return;
+      if (start < now || start > lookaheadEnd) return;
+      const isAllDay = e.datetype === 'date';
+      eventList.push({
+        title: e.summary || 'Untitled Event',
+        start,
+        end,
+        location: e.location || null,
+        description: e.description || null,
+        isAllDay,
+        formattedDateTime: fmt(start, isAllDay)
+      });
+    };
+
     for (const event of Object.values(events)) {
       if (event.type !== 'VEVENT') continue;
+      if (!event.start) continue;
 
-      // Handle recurring events
-      if (event.rrule) {
-        try {
-          const rrule = event.rrule;
-          const dates = rrule.between(now, lookaheadEnd, true);
+      if (!event.rrule) {
+        pushEvent(event, event.start, event.end);
+        continue;
+      }
 
-          // Add each occurrence within the date range
-          for (const date of dates) {
-            // Calculate the duration of the original event
-            const duration = event.end ? event.end.getTime() - event.start.getTime() : 0;
-            const endDate = new Date(date.getTime() + duration);
+      // Recurring series: skip deleted occurrences (EXDATE) and apply
+      // per-occurrence edits (RECURRENCE-ID overrides).
+      try {
+        const exdates = event.exdate || {};
+        const overrides = event.recurrences || {};
+        const duration = event.end ? event.end.getTime() - event.start.getTime() : 0;
 
-            const isAllDay = event.datetype === 'date';
-            eventList.push({
-              title: event.summary || 'Untitled Event',
-              start: date,
-              end: endDate,
-              location: event.location || null,
-              description: event.description || null,
-              isAllDay: isAllDay,
-              // Pre-format the date/time for display
-              formattedDateTime: isAllDay
-                ? date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Detroit' })
-                : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Detroit' })
-            });
-          }
-        } catch (err) {
-          console.warn(`Error processing recurring event: ${event.summary}`, err.message);
+        for (const date of event.rrule.between(now, lookaheadEnd, true)) {
+          const key = date.toISOString();
+          if (exdates[key]) continue;
+          if (overrides[key]) continue; // handled below
+          pushEvent(event, date, new Date(date.getTime() + duration));
         }
-      } else {
-        // Single event
-        const eventDate = event.start;
-        if (!eventDate) continue;
-        if (eventDate < now || eventDate > lookaheadEnd) continue;
 
-        const isAllDay = event.datetype === 'date';
-        eventList.push({
-          title: event.summary || 'Untitled Event',
-          start: event.start,
-          end: event.end,
-          location: event.location || null,
-          description: event.description || null,
-          isAllDay: isAllDay,
-          // Pre-format the date/time for display
-          formattedDateTime: isAllDay
-            ? event.start.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Detroit' })
-            : event.start.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Detroit' })
-        });
+        // Overrides may have moved into (or out of) the window; dedupe the
+        // dual date/ISO keys node-ical stores them under.
+        for (const o of new Set(Object.values(overrides))) {
+          if (!o.start) continue;
+          pushEvent({ ...event, ...o }, o.start, o.end);
+        }
+      } catch (err) {
+        console.warn(`Error processing recurring event: ${event.summary}`, err.message);
       }
     }
 
