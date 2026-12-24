@@ -1,6 +1,6 @@
 {
-  "enabled": false,
-  "message": "<strong>Test of Announcement</strong>",
+  "enabled": true,
+  "message": "<strong>Christmas Eve Service is cancelled.</strong> The children will give their presentation during the Sunday School hour on Sunday, Lord willing.",
   "link": "",
   "linkText": ""
 }
