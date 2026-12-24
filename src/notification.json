@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "message": "Test of Announcement",
+  "message": "<strong>Test of Announcement</strong>",
   "link": "",
   "linkText": ""
 }
