@@ -1,6 +1,6 @@
 {
-  "enabled": false,
-  "message": "",
+  "enabled": true,
+  "message": "Test of Announcement",
   "link": "",
   "linkText": ""
 }
