@@ -82,12 +82,12 @@
   {% iconSymbols %}
 
   <!-- Notification Banner -->
-  {% if site.notification.enabled and site.notification.message != "" %}
+  {% if notification.enabled and notification.message != "" %}
   <div class="bg-spruce text-white text-sm py-2 px-4">
     <p class="text-center">
-      {{ site.notification.message }}
-      {% if site.notification.link != "" and site.notification.linkText != "" %}
-        <a href="{{ site.notification.link }}" class="underline underline-offset-2 hover:no-underline ml-1">{{ site.notification.linkText }}</a>
+      {{ notification.message }}
+      {% if notification.link != "" and notification.linkText != "" %}
+        <a href="{{ notification.link }}" class="underline underline-offset-2 hover:no-underline ml-1">{{ notification.linkText }}</a>
       {% endif %}
     </p>
   </div>

@@ -125,7 +125,21 @@ export default function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets/img");
   eleventyConfig.addPassthroughCopy("src/assets/images");
   eleventyConfig.addPassthroughCopy("src/assets/favicon");
-  eleventyConfig.addPassthroughCopy("src/notification.json");
+
+  // ============================================
+  // NOTIFICATION BANNER (edit src/notification.json)
+  // ============================================
+
+  eleventyConfig.addWatchTarget("src/notification.json");
+  eleventyConfig.addGlobalData("notification", () => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(__dirname, "src/notification.json"), "utf8"));
+    } catch (e) {
+      // A typo in the file hides the banner rather than breaking the whole build
+      console.warn(`[Notification] Banner hidden, could not read src/notification.json: ${e.message}`);
+      return { enabled: false, message: "", link: "", linkText: "" };
+    }
+  });
 
   // ============================================
   // FILTERS

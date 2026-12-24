@@ -82,6 +82,25 @@ scripts/
 | **Calendar** | Outlook 365 ICS feed | Every build (daily via Action) |
 | **Sermons** | SermonAudio RSS feed | Every build (1-day cache via eleventy-fetch) |
 
+## Notification Banner
+
+Edit `src/notification.json` to show a banner at the top of every page:
+
+```json
+{
+  "enabled": true,
+  "message": "No evening service this Sunday.",
+  "link": "/contact/",
+  "linkText": "Contact us"
+}
+```
+
+- Set `enabled` to `true` to show the banner, `false` to hide it.
+- `link` and `linkText` are optional. Leave both as `""` for no link.
+- Keep the quotes and commas as shown, and write `\"` for a quote mark inside a message. If the file has a typo, the banner is hidden.
+
+Commit the change to `master`. Cloudflare Pages rebuilds the site and the banner appears once the deploy finishes.
+
 ## Scripts
 
 | Command | Description |
